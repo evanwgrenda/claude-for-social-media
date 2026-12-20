@@ -4,6 +4,8 @@ What people built with Claude at **Claude for Social Media**, hosted by Claude C
 
 Apps, skills, workflows and prompts for creators. Browse them in [`projects/`](projects/), copy what's useful, and add your own.
 
+**The panel:** who spoke and what they talked about is in [`panel/`](panel/).
+
 ## Add your project (2 minutes)
 
 **With Claude Code (recommended)**
