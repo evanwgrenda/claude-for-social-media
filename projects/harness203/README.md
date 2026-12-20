@@ -1,5 +1,7 @@
 # Harness203
 
+<img src="banner.svg" width="100%" alt="Harness203">
+
 **By Mathew Mathew** · [Website](https://harness203.dev/) · [GitHub](https://github.com/mathaix/harness203)
 
 An open-source browser AI assistant. Built as a Chrome Extension. Ask, Discover, Compare.
