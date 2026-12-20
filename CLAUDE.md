@@ -8,3 +8,4 @@ When someone wants to add, submit or share a project or skill, use the `submit-p
 - Only edit the contributor's own folder. Never edit other projects.
 - Never commit secrets, `.env` files, `node_modules` or files over 10 MB.
 - Contributions arrive as pull requests from forks.
+- Panel speakers live in `panel/<first-last>/`. To add one, use the `add-speaker` skill in `.claude/skills/add-speaker/`.
