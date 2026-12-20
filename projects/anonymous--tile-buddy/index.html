@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tile Buddy</title>
+<meta name="claude:search" content="A cute mahjong score calculator. Snap a photo of a winning hand or tap in the tiles, and it scores the hand in Hong Kong, Riichi, Taiwanese, Filipino or American style. It also reads the other three players' hands, shows which tiles they were waiting on and what those wins would have been worth, and compares all four seats.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff1ee,#22182a);--card:light-dark(#ffffff,#30233a);--soft:light-dark(#ffe3df,#3b2b47);
+--ink:light-dark(#3a2433,#f7e8f0);--mute:light-dark(#8a6878,#bfa3b6);
+--jade:light-dark(#139a74,#46d0a3);--jadeD:light-dark(#0c7457,#2aa881);--jadeL:light-dark(#d7f4ea,#21443b);
+--pink:light-dark(#ff6f91,#ff8aa6);--line:light-dark(#f3cfc8,#4a3756);
+--face:#fffcf3;--faceEdge:#efe6cf}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+
+/* header */
+header{background:var(--jade);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:22px;border-radius:0 0 34px 34px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto -60px -90px auto;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.09)}
+.top{display:flex;align-items:center;gap:14px}
+.top svg{flex:none;width:74px;height:84px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12))}
+.top h1{font-size:clamp(32px,6vw,46px);font-weight:700;letter-spacing:.5px}
+.top p{margin:2px 0 0;opacity:.92;font-weight:700}
+.styles{display:flex;gap:8px;overflow-x:auto;margin-top:16px;padding-bottom:4px;scrollbar-width:none;position:relative;z-index:1}
+.styles button{flex:none;border:0;border-radius:999px;padding:10px 16px;min-height:44px;background:rgba(255,255,255,.18);color:#fff;font-weight:800}
+.styles button[aria-pressed=true]{background:#fff;color:var(--jadeD);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.ctxrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px;font-weight:700;position:relative;z-index:1}
+.ctxrow select{background:rgba(255,255,255,.18);border:0;border-radius:12px;padding:8px 10px;color:#fff;font-size:16px;min-height:40px}
+.ctxrow option{color:#222}
+
+/* seats */
+.seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:-6px;padding-top:20px}
+@media(max-width:640px){.seats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.seat{background:var(--card);border:3px solid transparent;border-radius:22px;padding:10px 12px;text-align:left;display:flex;gap:10px;align-items:center;box-shadow:0 5px 0 var(--line);min-height:68px}
+.seat[aria-pressed=true]{border-color:var(--pink)}
+.seat .wind{flex:none;width:40px;height:46px;border-radius:10px;background:var(--face);color:#2b2a5a;display:grid;place-items:center;font-size:22px;font-weight:700;box-shadow:0 4px 0 var(--jade);position:relative}
+.seat .crown{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:26px}
+.seat b{display:block;font-family:Fredoka,sans-serif;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat small{display:block;color:var(--mute);font-weight:700;font-size:13px;line-height:1.25}
+
+/* editor */
+main{padding-block:18px 40px}
+.panel{background:var(--card);border-radius:28px;padding:18px;box-shadow:0 6px 0 var(--line);margin-top:16px}
+.ehead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ehead input{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 12px;font-size:16px;font-weight:800;width:min(220px,100%);min-height:44px}
+.btn{border:0;border-radius:16px;padding:10px 16px;min-height:44px;font-weight:800;background:var(--soft);display:inline-flex;align-items:center;gap:8px}
+.btn.main{background:var(--pink);color:#fff;box-shadow:0 4px 0 light-dark(#d94f73,#c9567a)}
+.btn.jade{background:var(--jade);color:#fff;box-shadow:0 4px 0 var(--jadeD)}
+.btn svg{width:20px;height:20px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.wonbtn[aria-pressed=true]{background:#ffd34d;color:#4a3300;box-shadow:0 4px 0 #d9a91f}
+.scanmsg{margin:10px 0 0;font-weight:700;color:var(--mute)}
+.scanmsg.err{color:var(--pink)}
+
+.mat{margin-top:14px;background:var(--jadeL);border-radius:22px;padding:14px;min-height:96px}
+.mat h3{font-size:15px;color:var(--jadeD);margin-bottom:8px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+.empty{color:var(--mute);font-weight:700;padding:14px 4px}
+.meld{display:flex;gap:2px;padding:4px;border-radius:12px;background:rgba(255,255,255,.35);border:0}
+.meld.hid{opacity:.85}
+
+/* tiles */
+.t{--w:42px;width:var(--w);height:calc(var(--w)*1.32);border:0;padding:0;border-radius:9px;background:var(--face);box-shadow:inset 0 -3px 0 var(--faceEdge),0 4px 0 var(--jade);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-family:Fredoka,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1;flex:none;transition:transform .12s}
+.t:active{transform:translateY(2px)}
+.t .n{font-size:calc(var(--w)*.48);font-weight:700}
+.t .s{font-size:calc(var(--w)*.34);font-weight:700;margin-top:2px}
+.t .h{font-size:calc(var(--w)*.6);font-weight:700}
+.t.m .n{color:#2b2a5a}.t.m .s{color:#e03a4e}
+.t.p .n,.t.p .s{color:#1f6fd1}
+.t.s .n,.t.s .s{color:#14915f}
+.t.hon .h{color:#2b2a5a}.t.red .h{color:#e03a4e}.t.grn .h{color:#14915f}
+.t.wht .box{width:56%;height:62%;border:3px solid #3f7fe0;border-radius:4px}
+.t.fl .h{color:#e05a9a;font-size:calc(var(--w)*.46)}.t.fl .s{color:#e05a9a}
+.t.jk{background:linear-gradient(160deg,#fff4c6,#ffd6e3)}.t.jk .h{color:#d94f73;font-size:calc(var(--w)*.5)}.t.jk .s{color:#d94f73;font-size:calc(var(--w)*.22)}
+.t.sel{transform:translateY(-6px);box-shadow:inset 0 -3px 0 var(--faceEdge),0 4px 0 var(--pink),0 0 0 3px var(--pink)}
+.t.win::after{content:"";position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:#ffd34d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%234a3300' d='M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6L12 16.3 6.6 19.3l1.3-6L3.3 9.2l6.1-.6z'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:0 2px 0 #d9a91f}
+.t.sm{--w:30px}
+@media(max-width:520px){.t{--w:33px}.t.sm{--w:29px}.mat{padding:10px}.panel{padding:14px}.row{gap:5px}}
+.t.xs{--w:26px;box-shadow:inset 0 -2px 0 var(--faceEdge),0 3px 0 var(--jade)}
+
+.selbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.selbar span{font-weight:800}
+
+.mode{display:flex;background:var(--soft);border-radius:16px;padding:4px;gap:4px;margin-top:16px;width:fit-content;max-width:100%;flex-wrap:wrap}
+.mode button{border:0;background:none;border-radius:12px;padding:8px 14px;min-height:40px;font-weight:800;color:var(--mute)}
+.mode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.picker{margin-top:12px;display:grid;gap:8px}
+.picker .row{gap:5px}
+.hint{color:var(--mute);font-size:14px;font-weight:700;margin:8px 0 0}
+.mchoice{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;background:var(--soft);padding:10px;border-radius:16px}
+
+.how{margin-top:16px;border-top:2px dashed var(--line);padding-top:14px}
+.how h3{font-size:19px;margin-bottom:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--soft);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:800;border:0}
+.chip input{width:20px;height:20px;accent-color:var(--pink)}
+.chip select,.chip .num{border:0;background:var(--card);border-radius:10px;padding:4px 8px;font-size:16px;font-weight:800}
+.num{width:70px}
+
+/* results */
+.results h2{font-size:clamp(28px,4.5vw,40px);margin:30px 0 4px}
+.results .sub{color:var(--mute);font-weight:700;margin:0 0 14px}
+.board{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media(max-width:820px){.board{grid-template-columns:minmax(0,1fr)}}
+.winner{background:#ffd34d;color:#3d2a00;border-radius:28px;padding:20px;box-shadow:0 6px 0 #d9a91f;position:relative;overflow:hidden}
+.winner .big{font-family:Fredoka,sans-serif;font-size:clamp(54px,10vw,84px);font-weight:700;line-height:.95}
+.winner .big small{font-size:.36em;margin-left:6px}
+.winner .who{font-family:Fredoka,sans-serif;font-size:22px;font-weight:600}
+.winner .ex{font-weight:800;opacity:.8}
+.winner.nope{background:var(--soft);color:var(--ink);box-shadow:0 6px 0 var(--line)}
+.items{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:4px}
+.items li{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.45);border-radius:12px;padding:6px 12px;font-weight:800}
+.winner.nope .items li{background:var(--card)}
+.pays{margin-top:12px;display:grid;gap:4px;font-weight:800}
+.pays div{display:flex;justify-content:space-between}
+.others{display:grid;gap:12px}
+.opp{background:var(--card);border-radius:24px;padding:14px 16px;box-shadow:0 5px 0 var(--line)}
+.opp h3{font-size:19px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.opp h3 span{font-family:Nunito,sans-serif;font-size:14px;color:var(--mute);font-weight:800}
+.opp p{margin:6px 0 0;font-weight:700}
+.waits{display:grid;gap:6px;margin-top:8px}
+.wait{display:flex;align-items:center;gap:10px;background:var(--jadeL);border-radius:14px;padding:6px 10px}
+.wait .wl{font-weight:800;flex:1}
+.wait .wv{font-family:Fredoka,sans-serif;font-weight:700;font-size:18px;color:var(--jadeD);white-space:nowrap}
+.wait.best{background:light-dark(#ffe0e8,#4a2a3c)}.wait.best .wv{color:var(--pink)}
+.useful{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+
+.bars{margin-top:16px;background:var(--card);border-radius:24px;padding:16px;box-shadow:0 5px 0 var(--line)}
+.bars h3{font-size:19px;margin-bottom:10px}
+.bar{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-weight:800}
+.bar .tr{height:22px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar .fi{height:100%;border-radius:999px;background:var(--jade)}
+.bar.w .fi{background:#ffc928}
+.bar .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .v{font-family:Fredoka,sans-serif;font-weight:700;white-space:nowrap}
+
+details.rules{margin-top:22px;background:var(--card);border-radius:24px;padding:14px 18px;box-shadow:0 5px 0 var(--line)}
+details.rules summary{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600;cursor:pointer;min-height:36px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;margin-top:10px}
+.rgrid label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;border-bottom:1px dashed var(--line);padding:4px 0}
+.rgrid input{width:68px;border:2px solid var(--line);border-radius:10px;padding:4px 6px;background:var(--bg);font-size:16px;font-weight:800;text-align:right}
+.note{color:var(--mute);font-weight:700;font-size:14px;margin:10px 0 0}
+footer{color:var(--mute);font-size:13px;font-weight:700;padding-block:10px 30px}
+
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.mat .row .t:last-child.new{animation:pop .25s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <svg viewBox="0 0 74 84" aria-hidden="true">
+        <rect x="4" y="10" width="66" height="72" rx="14" fill="#0c7457"/>
+        <rect x="4" y="4" width="66" height="70" rx="14" fill="#fffcf3"/>
+        <rect x="4" y="62" width="66" height="12" rx="6" fill="#efe6cf"/>
+        <text x="37" y="31" text-anchor="middle" font-size="22" font-weight="700" fill="#e03a4e" font-family="PingFang TC,Noto Sans TC,sans-serif">中</text>
+        <circle cx="25" cy="44" r="4" fill="#3a2433"/><circle cx="49" cy="44" r="4" fill="#3a2433"/>
+        <circle cx="26.5" cy="42.5" r="1.3" fill="#fff"/><circle cx="50.5" cy="42.5" r="1.3" fill="#fff"/>
+        <ellipse cx="17" cy="52" rx="5" ry="3" fill="#ffb3c4"/><ellipse cx="57" cy="52" rx="5" ry="3" fill="#ffb3c4"/>
+        <path d="M31 51 q6 6 12 0" stroke="#3a2433" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>Tile Buddy</h1>
+        <p>Snap a mahjong hand and get the score</p>
+      </div>
+    </div>
+    <div class="styles" id="styles" role="group" aria-label="Mahjong style"></div>
+    <div class="ctxrow">
+      <label>Round wind <select id="round"><option value="0">East</option><option value="1">South</option><option value="2">West</option><option value="3">North</option></select></label>
+      <label>Dealer <select id="dealer"></select></label>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="seats" id="seats"></div>
+</div>
+
+<main class="wrap">
+  <section class="panel" id="editor"></section>
+  <section class="results" id="results"></section>
+  <details class="rules" id="rulesBox"><summary>House rules for <span id="rname"></span></summary><div id="rules"></div></details>
+  <footer>Rules vary from table to table, so check any value against your group’s house rules. Every number in the house rules box can be changed.</footer>
+</main>
+
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+
+<script src="engine.js"></script>
+<script>
+{
+const M = window.MJ;
+const STYLES = [['hk','Hong Kong'],['riichi','Riichi'],['tw','Taiwanese'],['ph','Filipino'],['am','American']];
+const WINDS = ['East','South','West','North'], WCH = ['東','南','西','北'];
+const CN = ['一','二','三','四','五','六','七','八','九'];
+const SUITNAME = ['crak','dot','bam'], FLNAME = ['Plum','Orchid','Mum','Bamboo','Spring','Summer','Autumn','Winter'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T = s => s.split(' ').map(x => M.parse(x).tile);
+const poss = n => !n ? 'Player’s' : /^you$/i.test(n.trim()) ? 'Your' : n + '’s';
+const wins = n => /^you$/i.test((n||'').trim()) ? 'You win' : (n || 'Player') + ' wins';
+const collects = n => /^you$/i.test((n||'').trim()) ? 'You collect' : (n || 'Player') + ' collects';
+
+function sample() {
+  return {
+    style: 'hk', round: 0, dealer: 0, cur: 0, winner: 0, disc: null, mode: 'hand', sel: null, pendingMeld: null, isSample: true,
+    w: { riichi: false, double: false, ippatsu: false, dora: 0, last: false, rinshan: false, chankan: false, streak: 0, amValue: 25, jokerless: false, singles: false },
+    rules: {},
+    players: [
+      { name: 'You', concealed: T('2m 4m 5p 5p 5p 7s 8s 9s E E E C C 3m'), melds: [], flowers: [1], win: 2 },
+      { name: 'Mei', concealed: T('1p 2p 3p 4p 5p 6p 7p 8p 9p 9p 2s 3s 4s'), melds: [], flowers: [6], win: null },
+      { name: 'Jojo', concealed: T('1m 1m 4m 5m 9m 3s 3s 3s 6p 7p 8p W N'), melds: [], flowers: [], win: null },
+      { name: 'Lola', concealed: T('1s 1s 2s 2s 3s 3s 5s 6s 8s 8s'), melds: [{ type: 'pung', tile: 31, open: true }], flowers: [], win: null },
+    ],
+  };
+}
+let S = window.claude?.hot?.data?.S || null;
+if (!S) { try { S = JSON.parse(localStorage.getItem('tileBuddy') || 'null'); } catch (e) {} }
+if (!S || !S.players) S = sample();
+window.claude?.hot?.snapshot?.(() => ({ S }));
+function save() { try { localStorage.setItem('tileBuddy', JSON.stringify(S)); } catch (e) {} }
+
+const P = i => S.players[i];
+const hasFlowers = () => S.style !== 'riichi';
+function pl(i) { const p = P(i); return { ...p, idx: i, seat: (i - S.dealer + 4) % 4 }; }
+function ctx() { return { round: +S.round, dealer: 0, dealerIdx: +S.dealer, rules: S.rules }; } // engine seats are relative: dealer seat = 0
+function winTile(p) { return p.win != null && p.concealed.includes(p.win) ? p.win : p.concealed[p.concealed.length - 1]; }
+
+/* ---------- tile drawing ---------- */
+function face(t) {
+  if (t === M.JOKER) return { cls: 'jk', html: '<span class="h">J</span><span class="s">JOKER</span>', name: 'Joker' };
+  if (t < 27) {
+    const s = t / 9 | 0, n = t % 9 + 1, cls = ['m','p','s'][s];
+    const num = s === 0 ? CN[n - 1] : n;
+    return { cls, html: `<span class="n">${num}</span><span class="s">${['萬','筒','索'][s]}</span>`, name: n + ' ' + SUITNAME[s] };
+  }
+  const k = t - 27;
+  if (k < 4) return { cls: 'hon', html: `<span class="h">${WCH[k]}</span>`, name: WINDS[k] + ' wind' };
+  if (k === 4) return { cls: 'wht', html: '<span class="box"></span>', name: 'White dragon' };
+  if (k === 5) return { cls: 'grn', html: '<span class="h">發</span>', name: 'Green dragon' };
+  return { cls: 'red', html: '<span class="h">中</span>', name: 'Red dragon' };
+}
+function tile(t, extra = '', attrs = '') {
+  const f = face(t);
+  return `<button type="button" class="t ${f.cls} ${extra}" aria-label="${f.name}" title="${f.name}" ${attrs}>${f.html}</button>`;
+}
+function flowerTile(n, extra = '', attrs = '') {
+  return `<button type="button" class="t fl ${extra}" aria-label="${FLNAME[n-1]} flower ${n}" title="${FLNAME[n-1]} (${n})" ${attrs}><span class="h">${n <= 4 ? '花' : '季'}</span><span class="s">${n}</span></button>`;
+}
+const tileStatic = (t, sz = 'sm') => tile(t, sz, 'tabindex="-1" disabled style="cursor:default"');
+
+/* ---------- header ---------- */
+function renderTop() {
+  document.getElementById('styles').innerHTML = STYLES.map(([k, n]) => `<button type="button" data-style="${k}" aria-pressed="${S.style === k}">${n}</button>`).join('');
+  document.getElementById('round').value = S.round;
+  document.getElementById('dealer').innerHTML = S.players.map((p, i) => `<option value="${i}">${esc(p.name || 'Player ' + (i + 1))}</option>`).join('');
+  document.getElementById('dealer').value = S.dealer;
+  document.getElementById('round').closest('label').hidden = S.style === 'am';
+}
+
+/* ---------- seats ---------- */
+const crown = '<svg class="crown" viewBox="0 0 26 18"><path d="M2 16 L4 4 L9 10 L13 2 L17 10 L22 4 L24 16Z" fill="#ffd34d" stroke="#d9a91f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+let predCache = [];
+function seatStatus(i) {
+  const p = P(i), n = p.concealed.length + p.melds.reduce((a, m) => a + (m.type === 'kong' ? 4 : 3), 0);
+  if (i === S.winner) return 'Winner · ' + n + ' tiles';
+  const pr = predCache[i];
+  if (!pr) return n + ' tiles';
+  if (pr.kind === 'tenpai') return 'Ready · ' + pr.waits.length + ' wait' + (pr.waits.length > 1 ? 's' : '');
+  if (pr.kind === 'away') return pr.shanten + ' tile' + (pr.shanten > 1 ? 's' : '') + ' from ready';
+  return n + ' tiles';
+}
+function renderSeats() {
+  document.getElementById('seats').innerHTML = S.players.map((p, i) => {
+    const seat = (i - S.dealer + 4) % 4;
+    return `<button type="button" class="seat" data-seat="${i}" aria-pressed="${S.cur === i}">
+      <span class="wind">${WCH[seat]}${i === S.winner ? crown : ''}</span>
+      <span><b>${esc(p.name || 'Player ' + (i + 1))}</b><small>${WINDS[seat]} seat · ${seatStatus(i)}</small></span></button>`;
+  }).join('');
+}
+
+/* ---------- editor ---------- */
+const camSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+let scanState = { busy: false, msg: '', err: false };
+
+function renderEditor() {
+  const i = S.cur, p = P(i), isW = i === S.winner;
+  const need = M.setsNeeded(S.style) * 3 + 2;
+  const count = p.concealed.length + p.melds.reduce((a, m) => a + (m.type === 'kong' ? 4 : 3), 0) - p.melds.filter(m => m.type === 'kong').length;
+  const wt = isW ? winTile(p) : null;
+  let winMarked = false;
+  const hand = p.concealed.map((t, k) => {
+    let cls = '';
+    if (isW && t === wt && !winMarked && k === p.concealed.lastIndexOf(t)) { cls += ' win'; winMarked = true; }
+    if (S.sel && S.sel.k === k) cls += ' sel';
+    return tile(t, cls, `data-hand="${k}"`);
+  }).join('');
+  const melds = p.melds.map((m, k) => `<button type="button" class="meld ${m.open ? '' : 'hid'}" data-meld="${k}" aria-label="Remove ${m.type}" title="Tap to remove">${(m.type === 'chow' ? [m.tile, m.tile + 1, m.tile + 2] : Array(m.type === 'kong' ? 4 : 3).fill(m.tile)).map(t => tile(t, 'sm', 'tabindex="-1"').replace('<button', '<span').replace('</button>', '</span>')).join('')}</button>`).join('');
+  const flowers = p.flowers.map((n, k) => flowerTile(n, 'sm', `data-flower="${k}"`)).join('');
+  const nameV = esc(p.name);
+
+  let selbar = '';
+  if (S.sel) {
+    const t = p.concealed[S.sel.k];
+    selbar = `<div class="selbar"><span>${face(t).name}:</span>
+      ${isW ? `<button type="button" class="btn" data-act="setwin">Winning tile</button>` : ''}
+      <button type="button" class="btn" data-act="remove">Remove</button>
+      <button type="button" class="btn" data-act="desel">Done</button></div>`;
+  }
+
+  const target = isW ? need : need - 1;
+  const countMsg = S.style === 'am' ? `${p.concealed.length + p.flowers.length + p.melds.reduce((a,m)=>a+(m.type==='kong'?4:3),0)} tiles` :
+    `${count} of ${target} tiles${count === target ? ' · ready to score' : ''}`;
+
+  const mode = S.mode;
+  const pickRows = [];
+  for (let s = 0; s < 3; s++) pickRows.push([...Array(9)].map((_, n) => tile(s * 9 + n, 'sm', `data-pick="${s * 9 + n}"`)).join(''));
+  pickRows.push([27,28,29,30,31,32,33].map(t => tile(t, 'sm', `data-pick="${t}"`)).join('') + (S.style === 'am' ? tile(M.JOKER, 'sm', `data-pick="${M.JOKER}"`) : ''));
+  if (hasFlowers()) pickRows.push([1,2,3,4,5,6,7,8].map(n => flowerTile(n, 'sm', `data-pickf="${n}"`)).join(''));
+
+  let mchoice = '';
+  if (S.pendingMeld != null) {
+    const t = S.pendingMeld, canChow = t < 27 && t % 9 <= 6;
+    mchoice = `<div class="mchoice"><span style="font-weight:800">Called meld of ${face(t).name}:</span>
+      <button type="button" class="btn" data-mk="pung">Pung</button>
+      <button type="button" class="btn" data-mk="kong">Kong</button>
+      <button type="button" class="btn" data-mk="ckong">Concealed kong</button>
+      ${canChow ? `<button type="button" class="btn" data-mk="chow">Chow ${t%9+1}-${t%9+3}</button>` : ''}
+      <button type="button" class="btn" data-mk="cancel">Cancel</button></div>`;
+  }
+
+  document.getElementById('editor').innerHTML = `
+    <div class="ehead">
+      <label style="display:flex;gap:8px;align-items:center;font-weight:800">Name <input id="pname" value="${nameV}" maxlength="16" autocomplete="off"></label>
+      <div class="btns">
+        <button type="button" class="btn wonbtn" data-act="won" aria-pressed="${isW}">${isW ? 'Won this hand' : 'Mark as winner'}</button>
+        <button type="button" class="btn main" data-act="scan" ${scanState.busy ? 'disabled' : ''}>${scanState.busy ? '<span class="spin"></span> Reading tiles' : camSvg + ' Snap tiles'}</button>
+        <button type="button" class="btn" data-act="clear">Clear</button>
+      </div>
+    </div>
+    ${scanState.msg ? `<p class="scanmsg ${scanState.err ? 'err' : ''}">${esc(scanState.msg)}</p>` : ''}
+    <div class="mat">
+      <h3>${esc(poss(p.name))} hand · ${countMsg}</h3>
+      <div class="row">${hand || '<span class="empty">No tiles yet. Snap a photo, or tap tiles below.</span>'}</div>
+      ${selbar}
+      ${p.melds.length || flowers ? `<div class="row" style="margin-top:12px;gap:10px">${melds}${flowers ? `<span class="row" style="gap:4px">${flowers}</span>` : ''}</div>` : ''}
+    </div>
+    <div class="mode" role="group" aria-label="Where tapped tiles go">
+      <button type="button" data-mode="hand" aria-pressed="${mode === 'hand'}">Add to hand</button>
+      <button type="button" data-mode="meld" aria-pressed="${mode === 'meld'}">Add called meld</button>
+    </div>
+    ${mchoice}
+    <div class="picker">${pickRows.map(r => `<div class="row">${r}</div>`).join('')}</div>
+    <p class="hint">${isW ? 'Tap a tile in the hand to mark the winning tile (★) or remove it. ' : ''}Called melds are sets taken from a discard and laid face-up. Tap one to remove it.${hasFlowers() ? ' Flowers go to their own pile.' : ''}</p>
+    ${isW ? howWon() : ''}
+  `;
+}
+
+function howWon() {
+  const w = S.w, others = S.players.map((p, i) => i).filter(i => i !== S.winner);
+  const chk = (k, label) => `<label class="chip"><input type="checkbox" data-w="${k}" ${w[k] ? 'checked' : ''}> ${label}</label>`;
+  let extra = '';
+  if (S.style === 'riichi') extra = chk('riichi', 'Riichi') + chk('double', 'Double riichi') + chk('ippatsu', 'Ippatsu') +
+    `<label class="chip">Dora <input class="num" type="number" min="0" max="30" data-wn="dora" value="${w.dora}"></label>`;
+  if (S.style === 'tw') extra = `<label class="chip">Dealer streak <input class="num" type="number" min="0" max="20" data-wn="streak" value="${w.streak}"></label>`;
+  if (S.style === 'am') extra = `<label class="chip">Hand value on card <select data-wn="amValue">${[20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,100].map(v => `<option ${+w.amValue === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>` +
+    chk('jokerless', 'Jokerless') + chk('singles', 'Singles &amp; pairs hand');
+  const gen = S.style === 'am' ? '' : chk('last', 'Last tile of the wall') + chk('rinshan', 'Kong replacement') + chk('chankan', 'Robbing a kong');
+  return `<div class="how"><h3>How did ${esc(P(S.winner).name || 'they')} win?</h3>
+    <div class="opts">
+      <label class="chip">Winning tile came from <select id="disc">
+        <option value="self" ${S.disc == null ? 'selected' : ''}>Self-drawn</option>
+        ${others.map(i => `<option value="${i}" ${S.disc === i ? 'selected' : ''}>${esc(poss(P(i).name))} discard</option>`).join('')}
+      </select></label>
+      ${extra}${gen}
+    </div></div>`;
+}
+
+/* ---------- results ---------- */
+const fmt = (v, money) => money === 'pts' ? v.toLocaleString() : (money === '¢' ? v + '¢' : '$' + (Math.round(v * 100) / 100).toLocaleString());
+
+function winnerScore() {
+  const i = S.winner; if (i == null) return null;
+  const p = pl(i);
+  const wt = winTile(p);
+  return M.score(S.style, p, ctx(), { ...S.w, win: wt, tsumo: S.disc == null, disc: S.disc });
+}
+
+function renderResults() {
+  const box = document.getElementById('results');
+  predCache = S.players.map((_, i) => i === S.winner ? null : M.predict(S.style, pl(i), ctx()));
+  const r = winnerScore();
+  const styleName = STYLES.find(s => s[0] === S.style)[1];
+  let win = '';
+  if (S.winner == null) {
+    win = `<div class="winner nope"><div class="who">No winner picked yet</div><p style="font-weight:700">Choose a player and tap “Mark as winner” to score their hand. Everyone else still gets a wait check.</p></div>`;
+  } else if (!r.complete) {
+    const p = P(S.winner);
+    win = `<div class="winner nope"><div class="who">${esc(poss(p.name))} hand isn’t complete yet</div>
+      <p style="font-weight:700">A winning ${styleName} hand needs ${M.setsNeeded(S.style)} sets and a pair (${M.setsNeeded(S.style) * 3 + 2} tiles, kongs count as 3). Check the tiles or fix any the camera misread.</p></div>`;
+  } else {
+    const p = P(S.winner);
+    const payLines = r.deltas ? S.players.map((q, k) => k === S.winner || !r.deltas[k] ? '' : `<div><span>${esc(q.name)} pays</span><span>${fmt(-r.deltas[k], r.money)}</span></div>`).join('') : '';
+    win = `<div class="winner ${r.ok ? '' : 'nope'}">
+      <div class="who">${esc(wins(p.name))}${S.disc == null ? ' by self-draw' : ' off ' + esc(poss(P(S.disc).name).replace('Your','your')) + ' discard'}</div>
+      <div class="big">${r.total}<small>${r.unit}</small></div>
+      ${r.extra ? `<div class="ex">${esc(r.extra)}</div>` : ''}
+      ${r.msg ? `<p style="font-weight:800">${esc(r.msg)}</p>` : ''}
+      <ul class="items">${r.items.map(([n, v]) => `<li><span>${esc(n)}</span><span>${v}</span></li>`).join('')}</ul>
+      ${r.ok && payLines ? `<div class="pays">${payLines}<div style="border-top:2px dashed rgba(0,0,0,.2);padding-top:4px"><span>${esc(collects(p.name))}</span><span>${fmt(r.pts, r.money)}</span></div></div>` : ''}
+    </div>`;
+  }
+
+  const opp = S.players.map((p, i) => i === S.winner ? '' : oppCard(i, predCache[i])).join('');
+
+  // bars: actual vs what could have been (discard-win value)
+  const rows = S.players.map((p, i) => {
+    if (i === S.winner) return { i, v: r && r.ok ? r.pts : 0, lab: r && r.ok ? fmt(r.pts, r.money) : '0', w: true };
+    const pr = predCache[i];
+    if (pr && pr.kind === 'tenpai') { const b = pr.waits[0].r; return { i, v: b.ok ? b.ronPts : 0, lab: b.ok ? fmt(b.ronPts, b.money) + ' if won' : 'no valid win' }; }
+    return { i, v: 0, lab: pr && pr.kind === 'away' ? 'not ready' : '—' };
+  });
+  const mx = Math.max(1, ...rows.map(x => x.v));
+  const bars = S.style === 'am' ? '' : `<div class="bars"><h3>What each hand was worth</h3>
+    ${rows.map(x => `<div class="bar ${x.w ? 'w' : ''}"><span class="lab">${esc(P(x.i).name)}</span><span class="tr"><span class="fi" style="display:block;width:${(x.v / mx * 100).toFixed(1)}%"></span></span><span class="v">${esc(x.lab)}</span></div>`).join('')}
+    <p class="note">Other players are scored as if they’d won on a discard with their best waiting tile.</p></div>`;
+
+  box.innerHTML = `<h2>Scoreboard</h2><p class="sub">${styleName} rules${S.isSample ? ' · these are sample hands, tap Clear on each player to start fresh' : ''}</p>
+    <div class="board"><div>${win}${bars}</div><div class="others">${opp}</div></div>`;
+}
+
+function oppCard(i, pr) {
+  const p = P(i), seat = (i - S.dealer + 4) % 4;
+  let body = '';
+  if (!pr) body = '';
+  else if (pr.kind === 'am') {
+    const s = pr.summary;
+    body = `<p>${s.count} tiles · ${s.groups.kong} kongs or more, ${s.groups.pung} pungs, ${s.groups.pair} pairs · ${s.jokers} jokers · ${s.suits} suit${s.suits === 1 ? '' : 's'}</p>
+      <p class="note">American hands come from this year’s NMJL card, which changes every year, so Tile Buddy can’t guess which card line they were chasing.</p>`;
+  } else if (pr.kind === 'count') {
+    body = `<p>Has ${pr.have} tiles. A waiting hand needs ${pr.target} (count kongs as 3). Add or fix tiles to see their waits.</p>`;
+  } else if (pr.kind === 'complete') {
+    body = `<p>This hand is already complete. Did they win too? Mark them as the winner to score it.</p>`;
+  } else if (pr.kind === 'bad') {
+    body = `<p>${esc(pr.msg)}</p>`;
+  } else if (pr.kind === 'tenpai') {
+    body = `<p>Ready! Any of these would have won:</p><div class="waits">${pr.waits.map((w, k) => `<div class="wait ${k === 0 && pr.waits.length > 1 ? 'best' : ''}">${tileStatic(w.tile, 'xs')}<span class="wl">${face(w.tile).name}${w.r.ok ? '' : ' · ' + esc(w.r.msg || 'not a valid win')}<br><small style="color:var(--mute)">${esc(w.r.items.slice(0, 3).map(x => x[0]).join(', '))}${w.r.items.length > 3 ? '…' : ''}</small></span><span class="wv">${w.r.total} ${w.r.unit}</span></div>`).join('')}</div>`;
+  } else if (pr.kind === 'away') {
+    body = `<p>${pr.shanten} tile${pr.shanten > 1 ? 's' : ''} away from being ready.${pr.useful.length ? ' Tiles that would have helped:' : ''}</p>
+      <div class="useful">${pr.useful.map(t => tileStatic(t, 'xs')).join('')}</div>`;
+  }
+  return `<div class="opp"><h3>${esc(p.name || 'Player')} <span>${WINDS[seat]} seat</span></h3>${body}</div>`;
+}
+
+/* ---------- rules ---------- */
+function renderRules() {
+  const R = M.RULES[S.style];
+  document.getElementById('rname').textContent = R.name;
+  let h = '';
+  const notes = {
+    hk: 'Payout uses the common “half-spicy” table: each faan step raises the base payment. Off a discard, the discarder pays the full amount; on a self-draw, each of the other three pays half. Hands below the minimum can’t be declared.',
+    riichi: 'Standard modern Riichi scoring: han and fu, rounded up to 100, with mangan and higher limits. Riichi rules are standardised, so these values aren’t editable. Mark the dealer above; red fives count as dora.',
+    tw: '16-tile hand with five sets and a pair. Payment is base plus tai × the per-tai amount. Off a discard, the discarder pays; on a self-draw, all three pay.',
+    ph: '16-tile hand with five sets and a pair. Filipino scoring changes a lot from table to table, so treat these as a starting point and set your group’s values.',
+    am: 'American mahjong is scored from the National Mah Jongg League card for the year. Pick the hand’s value from your card. Off a discard, the discarder pays double and the other two pay single; on a self-pick, all three pay double. Jokerless doubles the value, except for singles-and-pairs hands.',
+  };
+  const field = (k, [label, def]) => `<label>${esc(label)} <input type="number" step="any" data-rule="${k}" value="${esc(S.rules[S.style]?.[k] ?? def)}" aria-label="${esc(label)}"></label>`;
+  const set = Object.entries(R.settings), it = Object.entries(R.items);
+  if (set.length) h += `<div class="rgrid">${set.map(([k, v]) => field(k, v)).join('')}</div>`;
+  if (it.length) h += `<div class="rgrid" style="margin-top:14px">${it.map(([k, v]) => field(k, v)).join('')}</div>`;
+  if (S.style === 'riichi') h += `<div class="rgrid">${[['Riichi / tsumo / pinfu / all simples', 1], ['Seven pairs', 2], ['Mixed triple chow, straight', '2 (1 open)'], ['Half flush', '3 (2 open)'], ['Full flush', '6 (5 open)'], ['Mangan', '8,000 / 12,000 dealer']].map(([a, b]) => `<label>${a}<span>${b}</span></label>`).join('')}</div>`;
+  h += `<p class="note">${notes[S.style]}</p>`;
+  if (set.length || it.length) h += `<p><button type="button" class="btn" data-act="resetRules">Reset to defaults</button></p>`;
+  document.getElementById('rules').innerHTML = h;
+}
+
+function renderAll() { renderTop(); renderResults(); renderSeats(); renderEditor(); renderRules(); save(); }
+function soft() { renderResults(); renderSeats(); renderEditor(); save(); }
+
+/* ---------- photo scanning ---------- */
+let samplerP = null;
+function getSampler() { if (!samplerP) samplerP = (window.claude?.use ? window.claude.use('sample') : Promise.resolve(null)).catch(() => null); return samplerP; }
+getSampler();
+
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+  } finally { URL.revokeObjectURL(url); }
+}
+
+const PROMPT = `You are reading mahjong tiles in a photo of one player's hand. List every tile you can see, left to right.
+Use exactly these codes:
+- 1m to 9m: characters / craks (Chinese numeral on top, 萬 below)
+- 1p to 9p: dots / circles (筒)
+- 1s to 9s: bamboo / bams (索). The 1 of bamboo is usually a bird.
+- E S W N: wind tiles (東 南 西 北)
+- C: red dragon (中), F: green dragon (發), P: white dragon (blank tile or a blue frame)
+- F1 to F8: flowers and seasons (F1-F4 flowers plum, orchid, chrysanthemum, bamboo; F5-F8 seasons spring, summer, autumn, winter; use the small number printed on the tile when visible)
+- J: joker (American sets)
+If some tiles are clearly set apart face-up as called melds, put each group in "exposed". Put flowers and seasons only in "flowers".
+Reply with JSON only: {"concealed":["2m",...],"exposed":[["5p","5p","5p"]],"flowers":["F1"],"note":"one short sentence about anything you were unsure of, or empty"}`;
+
+function toMeld(list) {
+  const ts = list.map(x => M.parse(x)).filter(x => x && x.tile != null && x.tile < 34).map(x => x.tile).sort((a, b) => a - b);
+  if (ts.length === 4 && ts.every(t => t === ts[0])) return { type: 'kong', tile: ts[0], open: true };
+  if (ts.length === 3 && ts.every(t => t === ts[0])) return { type: 'pung', tile: ts[0], open: true };
+  if (ts.length === 3 && ts[0] < 27 && ts[1] === ts[0] + 1 && ts[2] === ts[0] + 2 && ts[0] % 9 <= 6) return { type: 'chow', tile: ts[0], open: true };
+  return null;
+}
+
+async function scanFile(file) {
+  const i = S.cur;
+  scanState = { busy: true, msg: 'Looking closely at the tiles…', err: false }; renderEditor();
+  try {
+    const sampler = await getSampler();
+    if (!sampler) throw { code: 'none' };
+    const lim = sampler.limits ? await sampler.limits() : { images: true };
+    if (lim && lim.images === false) throw { code: 'none' };
+    const blob = await shrink(file);
+    const out = await sampler.json(PROMPT, { images: [blob], modelTier: 'default' });
+    const p = P(i), conc = [], flowers = [], melds = [];
+    (out.concealed || []).forEach(x => { const r = M.parse(x); if (!r) return; if (r.flower) flowers.push(r.flower); else if (r.tile != null) conc.push(r.tile); });
+    (out.flowers || []).forEach(x => { const r = M.parse(x); if (r && r.flower) flowers.push(r.flower); });
+    (out.exposed || []).forEach(g => { const m = Array.isArray(g) && toMeld(g); if (m) melds.push(m); else if (Array.isArray(g)) g.forEach(x => { const r = M.parse(x); if (r && r.tile != null) conc.push(r.tile); }); });
+    const keepJ = S.style === 'am';
+    p.concealed = conc.filter(t => keepJ || t !== M.JOKER); p.melds = melds; p.flowers = hasFlowers() ? flowers.slice(0, 8) : []; p.win = null;
+    S.sel = null; S.isSample = false;
+    const n = p.concealed.length + melds.length * 3;
+    scanState = { busy: false, msg: `Found ${n} tiles${flowers.length ? ' and ' + flowers.length + ' flower' + (flowers.length > 1 ? 's' : '') : ''}. Tap any tile to fix it.${out.note ? ' ' + out.note : ''}`, err: false };
+  } catch (e) {
+    const code = e && e.code;
+    scanState = { busy: false, err: true, msg:
+      code === 'none' || code === 'not_granted' ? 'Photo reading isn’t available here, so tap the tiles in below instead.' :
+      code === 'rate_limited' ? 'Too many photos at once. Wait a moment and try again.' :
+      'Couldn’t read that photo. Try again with the tiles flat, in good light, filling the frame.' };
+  }
+  renderAll();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('button'); if (!el) return;
+  const d = el.dataset, p = P(S.cur);
+  if (d.style) { S.style = d.style; S.sel = null; S.pendingMeld = null; scanState.msg = ''; renderAll(); return; }
+  if (d.seat != null) { S.cur = +d.seat; S.sel = null; S.pendingMeld = null; scanState.msg = ''; renderSeats(); renderEditor(); save(); return; }
+  if (d.mode) { S.mode = d.mode; S.pendingMeld = null; renderEditor(); save(); return; }
+  if (d.pick != null) {
+    const t = +d.pick;
+    const used = M.allTiles(p).filter(x => x === t).length;
+    if (t !== M.JOKER && used >= 4) { scanState = { busy: false, msg: 'All four of that tile are already in this hand.', err: true }; renderEditor(); return; }
+    S.isSample = false; scanState.msg = '';
+    if (S.mode === 'meld' && t !== M.JOKER) { S.pendingMeld = t; renderEditor(); return; }
+    p.concealed.push(t); if (S.cur === S.winner) p.win = t;
+    soft(); const last = document.querySelector('.mat .row .t:last-child'); if (last) last.classList.add('new'); return;
+  }
+  if (d.pickf != null) {
+    const n = +d.pickf; S.isSample = false;
+    if (S.style === 'am') { p.flowers.push(n); }
+    else if (!p.flowers.includes(n)) p.flowers.push(n);
+    p.flowers.sort((a, b) => a - b); soft(); return;
+  }
+  if (d.mk) {
+    const t = S.pendingMeld; S.pendingMeld = null;
+    if (d.mk !== 'cancel') {
+      const need = d.mk === 'chow' ? [t, t + 1, t + 2] : Array(d.mk === 'pung' ? 3 : 4).fill(t);
+      const c = M.counts(M.allTiles(p)); need.forEach(x => c[x]++);
+      if (c.some(v => v > 4)) { scanState = { busy: false, msg: 'That would make more than four of one tile.', err: true }; }
+      else p.melds.push({ type: d.mk === 'chow' ? 'chow' : d.mk === 'pung' ? 'pung' : 'kong', tile: t, open: d.mk !== 'ckong' });
+    }
+    soft(); return;
+  }
+  if (d.hand != null) { const k = +d.hand; S.sel = S.sel && S.sel.k === k ? null : { k }; renderEditor(); return; }
+  if (d.meld != null) { p.melds.splice(+d.meld, 1); soft(); return; }
+  if (d.flower != null) { p.flowers.splice(+d.flower, 1); soft(); return; }
+  const a = d.act;
+  if (a === 'setwin' && S.sel) { const t = p.concealed[S.sel.k]; p.concealed.splice(S.sel.k, 1); p.concealed.push(t); p.win = t; S.sel = null; soft(); }
+  else if (a === 'remove' && S.sel) { p.concealed.splice(S.sel.k, 1); S.sel = null; soft(); }
+  else if (a === 'desel') { S.sel = null; renderEditor(); }
+  else if (a === 'won') { S.winner = S.winner === S.cur ? null : S.cur; if (S.disc === S.winner) S.disc = null; soft(); }
+  else if (a === 'clear') { p.concealed = []; p.melds = []; p.flowers = []; p.win = null; S.sel = null; scanState.msg = ''; S.isSample = false; soft(); }
+  else if (a === 'scan') { document.getElementById('cam').click(); }
+  else if (a === 'resetRules') { delete S.rules[S.style]; renderRules(); soft(); }
+});
+
+document.getElementById('cam').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) scanFile(f); });
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'pname') { P(S.cur).name = el.value; renderSeats(); renderResults(); document.querySelector('.mat h3') && (document.querySelector('.mat h3').firstChild.textContent = poss(el.value) + ' hand · '); save(); return; }
+  if (el.dataset.rule) { (S.rules[S.style] ||= {})[el.dataset.rule] = el.value; renderResults(); renderSeats(); save(); return; }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'round') { S.round = +el.value; soft(); }
+  else if (el.id === 'dealer') { S.dealer = +el.value; soft(); }
+  else if (el.id === 'disc') { S.disc = el.value === 'self' ? null : +el.value; soft(); }
+  else if (el.dataset.w) { S.w[el.dataset.w] = el.checked; soft(); }
+  else if (el.dataset.wn) { S.w[el.dataset.wn] = +el.value || 0; soft(); }
+  else if (el.id === 'pname') { renderTop(); }
+});
+
+renderAll();
+}
+</script>
+</body>
+</html>
