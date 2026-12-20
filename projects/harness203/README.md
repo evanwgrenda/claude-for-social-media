@@ -2,7 +2,7 @@
 
 **By Mathew Mathew** · [GitHub](https://github.com/mathaix/harness203)
 
-An open-source AI assistant in Chrome's side panel. Ask. Discover. Compare.
+An open-source browser AI assistant. Built as a Chrome Extension. Ask, Discover, Compare.
 
 ## What it does
 Harness203 reads the page you're on and answers in a side panel, using a model you connect yourself. Four things I've used it for:
