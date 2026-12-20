@@ -76,10 +76,11 @@ Contributors don't have write access, so use a fork. Run these with their OK:
 
 Give them the PR link and congratulate them. Remind them to post about it and tag **@itsaievan** and **@claudesocal**.
 
-**Fallback (no GitHub CLI):** tell them to open github.com/evanwgrenda/claude-for-social-media, click **Fork**, then in their fork use **Add file → Upload files**, drag in their folder from `projects/`, and open a pull request. Or they can send the folder to Evan.
+**Fallback (no GitHub CLI, or any step above fails):** tell them to open github.com/evanwgrenda/claude-for-social-media, click **Fork**, then in their fork use **Add file → Upload files**, drag in their folder from `projects/`, and open a pull request. Or they can send the folder to Evan.
 
 ## Rules
 
 - Never publish anything they didn't approve. Show the README and file list first.
 - Only touch their own folder. Don't edit other people's projects or the root README.
 - Never push to `main` of `evanwgrenda/claude-for-social-media` directly.
+- Never open a GitHub issue to submit a project. Submissions only count as pull requests. If you can't push or open a PR, use the fallback above.
