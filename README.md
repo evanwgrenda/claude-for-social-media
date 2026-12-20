@@ -18,11 +18,13 @@ Then type `/submit-project`. Claude asks for your name, socials and what you bui
 
 Using the Claude Desktop app instead? Open this folder in the **Code** tab and type `/submit-project`.
 
+Using Claude.ai chat? It can't open a pull request for you. Follow **Without Claude Code** below.
+
 **Without Claude Code**
 
 1. Click **Fork** at the top of this page.
 2. In your fork, create `projects/your-name--project-name/README.md` using [the template](projects/_template/README.md).
-3. Open a pull request.
+3. Click **Contribute → Open pull request**. Please don't open an issue: only pull requests get merged.
 
 ## Rules
 
