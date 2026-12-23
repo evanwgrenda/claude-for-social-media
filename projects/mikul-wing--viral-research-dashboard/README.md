@@ -1,6 +1,6 @@
 # Viral Research Dashboard
 
-**By Mikul Wing** · [GitHub](https://github.com/mikulwing/viral-research-dashboard)
+**By Mikul Wing** · [Instagram](https://www.instagram.com/mikulwing) · [LinkedIn](https://www.linkedin.com/in/mikulwing/) · [GitHub](https://github.com/mikulwing/viral-research-dashboard)
 
 A social media research agent and dashboard for your niche that you set up by talking to Claude.
 
