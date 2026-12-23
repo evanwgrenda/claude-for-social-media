@@ -1,0 +1,29 @@
+{
+  "name": "viral-research-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "validate": "node scripts/publish.mjs --validate-only",
+    "serve": "node scripts/publish.mjs --validate-only && next build && next start",
+    "deploy": "node scripts/publish.mjs",
+    "gather:youtube": "node scripts/fetch-youtube.mjs",
+    "gather:reddit": "node scripts/fetch-reddit.mjs",
+    "gather:channel": "node scripts/fetch-channel-youtube.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}
