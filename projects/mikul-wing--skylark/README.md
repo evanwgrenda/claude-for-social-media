@@ -12,7 +12,7 @@ Skylark puts a simple desktop window on top of an AI video editor, so you can ed
 - **Also uses:** ffmpeg. You can choose OpenAI Codex or Google Gemini as the assistant instead.
 
 ## Try it
-1. [Download Skylark-0.1.1.dmg](https://github.com/KINN-team/skylark-releases/releases/download/v0.1.1/Skylark-0.1.1.dmg) (341 MB), or get the [latest release](https://github.com/KINN-team/skylark-releases/releases/latest).
+1. Open the [latest release](https://github.com/KINN-team/skylark-releases/releases/latest) and download the file ending in `.dmg` (about 340 MB).
 2. Open it and drag Skylark into Applications.
 3. Follow the setup cards to sign in to your assistant and install the editing tools.
 
