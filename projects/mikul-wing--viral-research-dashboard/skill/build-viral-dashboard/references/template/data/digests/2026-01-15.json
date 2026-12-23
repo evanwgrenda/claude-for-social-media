@@ -1,0 +1,110 @@
+{
+  "date": "2026-01-15",
+  "title": "Sample week",
+  "source": "sample data",
+  "window": "~7d (2026-01-08 →)",
+  "rankBy": "views + breakout (views ÷ followers) + repeatable formats",
+  "note": "This is placeholder sample data so the dashboard renders on first run. Replace it with a real digest, or delete this file.",
+  "lanes": [
+    {
+      "label": "Core topic lane",
+      "reels": [
+        {
+          "rank": 1,
+          "views": 812000,
+          "creator": "example_one",
+          "followers": 4200,
+          "breakout": 193.3,
+          "outlier": 11.4,
+          "likes": 48900,
+          "comments": 1230,
+          "posted": "Jan 11, 2026",
+          "hook": "the premise that made this one pop",
+          "format": "text-over-footage meme",
+          "breakdown": "A talking-head walkthrough that opens on a bold claim, then cuts to screen-recorded proof before landing the payoff. Click any row to open this panel — it's the full per-post breakdown (hook, format, breakdown, screenshots, transcript, why) the gather skill fills for the top picks.",
+          "frames": ["/frames/sample-1.svg", "/frames/sample-2.svg"],
+          "why": "Open loop in the first 1.5s + a visual pattern-break; the payoff is withheld until the last beat, which drives rewatches.",
+          "transcript": "So nobody talks about this, but here's what actually happened the first time I tried it... [sample transcript — the gather skill fills this from a free local Whisper pass so you can copy-paste to rewrite the reel]",
+          "url": "https://www.instagram.com/reel/XXXXXXXXXXX/"
+        },
+        {
+          "rank": 2,
+          "views": 221000,
+          "creator": "example_two",
+          "followers": 56000,
+          "breakout": 3.9,
+          "hook": "a second strong example in this lane",
+          "format": "listicle / countdown",
+          "track": "Artist — Track Title",
+          "url": "https://www.instagram.com/reel/YYYYYYYYYYY/"
+        }
+      ]
+    },
+    {
+      "label": "Format lane",
+      "reels": [
+        {
+          "rank": 1,
+          "views": 134000,
+          "creator": "example_three",
+          "followers": 9800,
+          "breakout": 13.7,
+          "hook": "before / after reveal that overdelivered",
+          "format": "before / after",
+          "url": "https://www.instagram.com/reel/ZZZZZZZZZZZ/"
+        }
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "title": "Track Title",
+      "artist": "Artist",
+      "kind": "remix",
+      "appearances": 2,
+      "soundType": "shared",
+      "soundReels": 48,
+      "exampleUrl": "https://www.instagram.com/reel/YYYYYYYYYYY/"
+    },
+    {
+      "title": "Original audio — upbeat vocal loop",
+      "kind": "reused-audio",
+      "needsId": true,
+      "appearances": 3,
+      "note": "name not surfaced — open in-app to identify.",
+      "examples": [
+        "https://www.instagram.com/reel/XXXXXXXXXXX/"
+      ]
+    }
+  ],
+  "formats": [
+    {
+      "template": "text-over-footage meme",
+      "count": 4,
+      "medianViews": 305000,
+      "example": "a relatable one-liner over existing footage"
+    },
+    {
+      "template": "before / after reveal",
+      "count": 2,
+      "medianViews": 128000,
+      "example": "the setup, then the payoff in the last 2 seconds"
+    }
+  ],
+  "breakoutAccounts": [
+    {
+      "handle": "example_two",
+      "followers": 56000,
+      "topViews": 221000,
+      "breakout": 3.9,
+      "note": "what this account does well, in a line"
+    }
+  ],
+  "trendRead": [
+    {
+      "heading": "One takeaway worth acting on",
+      "body": "A sentence or two synthesizing the week — the format or angle worth trying next."
+    }
+  ],
+  "excluded": "off-topic or off-brand items filtered out this week"
+}

@@ -1,0 +1,12 @@
+{
+  "brand": "RESEARCH",
+  "dot": ".",
+  "subtitle": "Trend intel — internal",
+  "heroTitle": "Viral Research",
+  "heroBlurb": "A weekly look at what's getting real reach in our niche — the posts, the formats that repeat, the accounts breaking out, and the sounds worth watching.",
+  "sourceLabel": "static data · generated manually",
+  "platform": "instagram",
+  "emptyHint": "Drop a dated JSON in data/digests/ to publish a week.",
+  "soundsLabel": "Tracks & sounds to watch",
+  "soundsNoun": "tracks"
+}
