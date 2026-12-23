@@ -1,6 +1,6 @@
 # Skylark
 
-**By Mikul Wing** · [Instagram](https://www.instagram.com/mikulwing) · [LinkedIn](https://www.linkedin.com/in/mikulwing/) · [Website](https://skylarkagent.com) · [Skylark on Instagram](https://www.instagram.com/skylarkagent/)
+**By Mikul Wing** · [Instagram](https://www.instagram.com/mikulwing) · [LinkedIn](https://www.linkedin.com/in/mikulwing/) · [GitHub](https://github.com/KINN-team/skylark-releases) · [Skylark on Instagram](https://www.instagram.com/skylarkagent/)
 
 A Mac app that edits video with an AI assistant.
 
